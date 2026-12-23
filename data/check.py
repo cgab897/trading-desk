@@ -4,7 +4,7 @@ Run: python3 data/check.py
 Lists every missing day and every broken bar. It never prints exam prices, only counts.
 Exits with an error if the split is wrong, a file is missing, a bar is broken, or the data is old.
 """
-import sys
+import hashlib, sys
 from pathlib import Path
 import pandas as pd
 from download import COINS, EXAM_START, HERE, MAX_GAP_DAYS, STOCKS
@@ -65,7 +65,8 @@ def main():
         errors += [f"{symbol}: broken bar on {d}" for d in bad["date"]]
         change = practice["close"].pct_change()
         moves += [(symbol, practice["date"][i], change[i]) for i in change.index[change.abs() > BIG_MOVE[kind]]]
-        table.append((symbol, first, both["date"].max(), len(practice), len(exam), len(gone)))
+        table.append((symbol, first, both["date"].max(), len(practice), len(exam), len(gone),
+                      *(hashlib.sha256((HERE / part / file).read_bytes()).hexdigest()[:12] for part in ("practice", "exam"))))
 
     lines = ["# Data check", "",
              f"Source: Alpaca daily bars, from `data/download.py`. Checked {today_utc} by `data/check.py`.",
@@ -81,8 +82,9 @@ def main():
     lines += ["## Big one-day moves in practice data", "",
               "Over 25% for stocks or 60% for coins. Each needs a real cause before a rule may rely on it.", ""]
     lines += [f"- {s}: {d}, {c:+.0%}" for s, d, c in moves] or ["None."]
-    lines += ["", "## Every symbol", "", "| Symbol | First day | Last day | Practice days | Exam days | Missing |",
-              "|---|---|---|---|---|---|"]
+    lines += ["", "## Every symbol", "", "The two prints are fingerprints of the price files. If one number in a file changes, so does its print.", "",
+              "| Symbol | First day | Last day | Practice days | Exam days | Missing | Practice print | Exam print |",
+              "|---|---|---|---|---|---|---|---|"]
     lines += ["| " + " | ".join(map(str, t)) + " |" for t in table]
     out = Path(HERE).parent / "reports" / "data_check.md"
     out.parent.mkdir(exist_ok=True)

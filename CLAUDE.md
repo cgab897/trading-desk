@@ -63,7 +63,14 @@ Ideas are untested. Never describe one as good, promising or likely to work.
 3. Run `python3 backtests/run.py <id>`. It logs the try, writes `reports/backtests/<id>.md`, and adds rejected rules to `lessons.md`.
 4. PASS goes to the Skeptic Agent. WAIT means run it again when the exam has more days. REJECT is final: do not adjust the rule and try again. INVALID may be fixed once, and the fix counts as another try.
 
-Never change `backtests/` to help a rule. After any change there, run `python3 backtests/test_run.py`.
+Never change `backtests/` to help a rule. After any change there, run `python3 backtests/test_run.py` and `python3 backtests/test_verify.py`.
+
+## Judging a rule that passed
+1. Run `python3 backtests/verify.py <id>`. It re-runs the rule with separate code and writes `reports/skeptic/<id>-checks.md`.
+2. Give only the ID to the `skeptic` agent. Say nothing else about the rule.
+3. Save its answer, unchanged, to `reports/skeptic/<id>.md`.
+4. `[ACCEPTED]` and `HARD CHECKS: PASS`: add the rule to `playbook.md` under Accepted rules, with its ID, rule version and date. It may be paper traded, nothing more.
+5. `[REJECTED]`, or any failed hard check: add a line to `lessons.md`. The verdict is final. Never argue with it, ask again or overrule it, even if the user likes the rule.
 
 ## Markets
 US stocks and ETFs, and coins priced in USD, that Alpaca offers. Long only. No futures or perps, because Alpaca does not offer them.
