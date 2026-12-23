@@ -37,6 +37,16 @@ Tests, order sending and the risk gate are plain Python with no AI calls. No Rus
 ## The wall
 `.claude/settings.json` holds the locks. If something is blocked, tell the user. Never look for a way around it.
 Run `git commit` and `git push` as commands on their own. Chained to another command, they stay inside the sandbox and fail.
+Add files to git by name. Never use `git add -A` or `git add .`, because the sandbox shows stand-in files that are not ours.
+If `which bwrap` prints nothing, the sandbox is off. Stop and tell the user before running anything else.
+
+## Data
+- Rebuild it each session: `python3 data/download.py`, then `python3 data/check.py`. Do not test anything if the check fails.
+- Prices are daily bars. A signal is decided on one day's close and trades at the next day's open.
+- `data/practice/` is for building and tuning. `data/exam/` is for the final test only. Never open, print or chart exam prices.
+- The price files belong to Alpaca. Never commit them or paste them anywhere.
+- The stock list was picked in December 2026, so it is full of past winners. Judge every stock rule against simply holding the same stocks. The coin list has the same problem: coins that died are missing.
+- About a third of the coins have under a year of practice data. See `reports/data_check.md` for each start date.
 
 ## Markets
 US stocks and ETFs, and coins priced in USD, that Alpaca offers. Long only. No futures or perps, because Alpaca does not offer them.

@@ -3,3 +3,6 @@
 secrets/
 .claude/settings.local.json
 __pycache__/
+# Alpaca's price data: not ours to publish. Rebuild it with data/download.py
+data/practice/
+data/exam/
