@@ -11,7 +11,8 @@
       "Edit(./risk/**)"
     ],
     "ask": [
-      "Edit(./.claude/**)"
+      "Edit(./.claude/**)",
+      "Edit(./backtests/**)"
     ]
   },
   "sandbox": {
@@ -20,7 +21,14 @@
     "excludedCommands": ["git commit *", "git push *", "git pull *", "git fetch *"],
     "filesystem": {
       "allowRead": ["./data/exam"],
-      "allowWrite": ["./data/exam"]
+      "allowWrite": ["./data/exam"],
+      "denyWrite": [
+        "./backtests",
+        "./research",
+        "./data/download.py",
+        "./data/check.py",
+        "./data/calendar.csv"
+      ]
     },
     "network": {
       "allowedDomains": [

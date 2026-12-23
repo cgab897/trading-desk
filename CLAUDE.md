@@ -12,7 +12,7 @@ Find, test and reject trading rules. Most ideas should fail.
 3. Never invent a number. Every number names the file, script or link it came from. If there is no source, say "I don't know".
 4. A signal uses only past data. It is decided on one bar and trades on the next bar.
 5. Practice data is everything before 2026-11-01. Exam data is 2026-11-01 onward. Never tune a rule on exam data.
-6. Log every idea to `reports/trials.csv`, failures included. Never delete a row.
+6. Every rule tested is logged to `reports/trials.csv`, failures included. `backtests/run.py` writes it. Never edit it or delete a row.
 7. Nobody grades their own work. The agent that writes a rule does not judge it.
 8. Never read `.env` or `secrets/`. Never edit `risk/`. Only the user approves changes there.
 
@@ -27,8 +27,9 @@ Never test with lower costs than these.
 
 ## Passing bar
 - **Practice data:** after costs, the t-stat must beat the luck bar on 100+ trades.
-- **Luck bar:** the t-stat that the luckiest of N worthless ideas would beat only 5% of the time, and never below 3.0. N is every idea ever logged. At 1,000 ideas it is 3.88.
-- **Exam data:** the rule must still be profitable after costs.
+- **The t-stat:** built from daily profit, counting only profit above the better of cash and holding the same symbols. Never score trade by trade: on 2026-12-23, 73% of 250 random stock rules scored above 3 that way, and none did on daily profit.
+- **Luck bar:** the t-stat that the luckiest of N worthless ideas would beat only 5% of the time, and never below 3.0. N is every different rule ever run, including fixes and failures. At 1,000 ideas it is 3.88.
+- **Exam data:** the rule must still be profitable after costs, on 10+ trades. With fewer, the verdict is WAIT.
 - A rule must pass both. Then it goes to the Skeptic Agent.
 
 ## Code
@@ -55,6 +56,14 @@ If `which bwrap` prints nothing, the sandbox is off. Stop and tell the user befo
 4. Run `python3 research/check_ideas.py <date>`. If it says REJECTED, send the problems back to the agent once. If it fails again, save nothing and tell the user.
 
 Ideas are untested. Never describe one as good, promising or likely to work.
+
+## Testing an idea
+1. Give the idea's ID to the `quant` agent. It writes `rules/<id>.py` and cannot run it.
+2. Read the rule file beside the idea. If they differ, send the difference back to the agent once, before any test. Never edit a rule yourself.
+3. Run `python3 backtests/run.py <id>`. It logs the try, writes `reports/backtests/<id>.md`, and adds rejected rules to `lessons.md`.
+4. PASS goes to the Skeptic Agent. WAIT means run it again when the exam has more days. REJECT is final: do not adjust the rule and try again. INVALID may be fixed once, and the fix counts as another try.
+
+Never change `backtests/` to help a rule. After any change there, run `python3 backtests/test_run.py`.
 
 ## Markets
 US stocks and ETFs, and coins priced in USD, that Alpaca offers. Long only. No futures or perps, because Alpaca does not offer them.
