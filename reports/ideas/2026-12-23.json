@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-23",
+  "ideas": [
+    {
+      "id": "2026-12-23-1",
+      "name": "Short squeeze after a long coin slide",
+      "shape": "trend",
+      "markets": ["AAVE/USD", "ADA/USD", "ARB/USD", "AVAX/USD", "BAT/USD", "BCH/USD", "BTC/USD", "CRV/USD", "DOT/USD", "ETH/USD", "FIL/USD", "GRT/USD", "HYPE/USD", "LDO/USD", "LINK/USD", "LTC/USD", "ONDO/USD", "POL/USD", "RENDER/USD", "SKY/USD", "SOL/USD", "SUSHI/USD", "UNI/USD", "XRP/USD", "XTZ/USD", "YFI/USD"],
+      "entry": "Call the signal day T and count in daily bars of the same coin. Buy at the next open (day T+1) when all three are true at the close of day T: (1) the close of day T-1 is at least 20% below the close of day T-31; (2) the close of day T is at least 8% above the close of day T-1; (3) the close of day T is higher than each of the five closes from T-5 to T-1. Hold at most one position per coin and ignore new signals in that coin while holding it. A coin needs at least 32 daily bars before its first signal.",
+      "exit": "Sell at the next open when a daily close, from day T+1 onward, is below the open of signal day T. Otherwise sell at the open of day T+8, which is 7 days after the buy.",
+      "max_days": 7,
+      "forced": "Traders who are short perpetual futures with borrowed money. After a long slide, shorts can become crowded. When the price jumps, their losses use up their margin and the exchange closes them by buying, whether they want to or not. Where funding is negative, they also pay to stay short, so waiting costs them money.",
+      "why_it_pays": "Forced buying does not wait for a good price, and one group of closed shorts can push the price into the liquidation level of the next. If this takes several days, a buyer at the next open can follow the later part of it. The desk is paid for holding a coin that has just fallen hard, when few others want to.",
+      "could_fail": "The squeeze may be finished by the close of the signal day, so the desk buys the top of a brief bounce in a falling coin. Daily prices cannot show whether shorts were really crowded, and negative funding can also come from hedged traders who are not forced to buy. Signals will often hit many coins on the same day, so 100 trades may be far fewer independent events.",
+      "sources": ["C2", "C4", "C5", "C6", "C7", "C8"]
+    }
+  ],
+  "notes": "One idea tonight. All its numbers (20%, 8%, 5 closes, 7 days) are round guesses, not tested. I did not count how often the rule fires, so the code must check that it reaches 100 trades. The cited funding rates show crowded shorts today; they do not show that a squeeze will follow, and the desk has no funding history to test that link directly. There were no earlier ideas, trials or lessons to compare with. Skipped: meme coins, although TRUMP, PEPE and BONK also show crowded shorts (C1, C3, C9), because a 2.5% round trip is a high hurdle for a 7-day hold; PAXG, because it follows gold; buying coins after long liquidations, because no coin tonight shows crowded longs; stock news such as price targets, lawsuits, product launches and the NVIDIA rating cut (N18), because no source names anyone who must trade; Form 144 and Form 4 filings, because they do not show a forced sale and the desk has no filing history; the Fed capital notice (R1), because it names no forced trader with a clear footprint in daily prices. One web search on negative funding and short squeezes turned up no study that tests this effect on daily returns. Its summary did mention that negative funding can come from hedged desks, which is used in could_fail; I read only the search summary, which did not tie that point to a specific link. No text in the sources file tried to give instructions."
+}

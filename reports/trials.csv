@@ -1,0 +1,2 @@
+row,run_utc,idea,rule_hash,data_through,trades,avg_net_pct,t,bar,tries,exam_trades,exam_avg_net_pct,verdict,why
+1,2026-12-23 18:06,2026-12-23-1,de6edcfdf3b7,2026-10-31,147,-6.04,-2.82,3.00,1,,,REJECT,"score -2.82, needs more than 3.00"
