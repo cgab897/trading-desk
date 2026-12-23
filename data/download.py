@@ -12,7 +12,7 @@ A coin day runs midnight to midnight UTC. Only finished days are saved, so today
 If a symbol's history has a hole longer than 7 days, only the days after the hole are kept.
 The price files stay on this machine. Alpaca's data is not ours to publish.
 """
-import json, os, shutil, threading, time, urllib.error, urllib.parse, urllib.request
+import json, os, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import pandas as pd
@@ -93,8 +93,10 @@ def main():
         frames = list(pool.map(daily, symbols))
     # Save only after every download worked, so a failed run never leaves half a data set.
     for name in ("practice", "exam"):
-        shutil.rmtree(HERE / name, ignore_errors=True)
-        (HERE / name).mkdir()
+        # Empty the folder rather than delete it: the sandbox holds data/exam in place.
+        (HERE / name).mkdir(exist_ok=True)
+        for old in (HERE / name).glob("*.csv"):
+            old.unlink()
     for symbol, df in zip(symbols, frames):
         file = symbol.replace("/", "-") + ".csv"
         df[df["date"] < EXAM_START].to_csv(HERE / "practice" / file, index=False)

@@ -48,6 +48,14 @@ If `which bwrap` prints nothing, the sandbox is off. Stop and tell the user befo
 - The stock list was picked in December 2026, so it is full of past winners. Judge every stock rule against simply holding the same stocks. The coin list has the same problem: coins that died are missing.
 - About a third of the coins have under a year of practice data. See `reports/data_check.md` for each start date.
 
+## Nightly research
+1. Run `python3 research/gather.py`. It saves the day's news, filings, Fed releases and funding rates to `data/sources/<date>.md`. If a source failed, carry on and tell the user which one.
+2. Give the date to the `research` agent. It returns up to 5 ideas as JSON.
+3. Save its JSON, unchanged, to `reports/ideas/<date>.json`. Never add, fix or improve an idea yourself.
+4. Run `python3 research/check_ideas.py <date>`. If it says REJECTED, send the problems back to the agent once. If it fails again, save nothing and tell the user.
+
+Ideas are untested. Never describe one as good, promising or likely to work.
+
 ## Markets
 US stocks and ETFs, and coins priced in USD, that Alpaca offers. Long only. No futures or perps, because Alpaca does not offer them.
 

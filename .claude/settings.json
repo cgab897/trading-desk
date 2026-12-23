@@ -5,6 +5,7 @@
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./secrets/**)",
+      "Read(./data/exam/**)",
       "Edit(./.env)",
       "Edit(./secrets/**)",
       "Edit(./risk/**)"
@@ -17,8 +18,17 @@
     "enabled": true,
     "allowUnsandboxedCommands": false,
     "excludedCommands": ["git commit *", "git push *", "git pull *", "git fetch *"],
+    "filesystem": {
+      "allowRead": ["./data/exam"],
+      "allowWrite": ["./data/exam"]
+    },
     "network": {
-      "allowedDomains": ["data.alpaca.markets"],
+      "allowedDomains": [
+        "data.alpaca.markets",
+        "data.sec.gov",
+        "www.federalreserve.gov",
+        "api.hyperliquid.xyz"
+      ],
       "deniedDomains": ["paper-api.alpaca.markets", "api.alpaca.markets"],
       "strictAllowlist": true
     }

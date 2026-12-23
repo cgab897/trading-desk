@@ -6,3 +6,5 @@ __pycache__/
 # Alpaca's price data: not ours to publish. Rebuild it with data/download.py
 data/practice/
 data/exam/
+# News text: not ours to publish. Rebuild it with research/gather.py
+data/sources/
