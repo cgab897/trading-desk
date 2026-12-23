@@ -71,6 +71,28 @@ Never change `backtests/` to help a rule. After any change there, run `python3 b
 3. Save its answer, unchanged, to `reports/skeptic/<id>.md`.
 4. `[ACCEPTED]` and `HARD CHECKS: PASS`: add the rule to `playbook.md` under Accepted rules, with its ID, rule version and date. It may be paper traded, nothing more.
 5. `[REJECTED]`, or any failed hard check: add a line to `lessons.md`. The verdict is final. Never argue with it, ask again or overrule it, even if the user likes the rule.
+6. An accepted rule waits its turn to become champion. See the Coach section. Only one may be tried each week.
+
+## Coach
+The Coach stays asleep until 20 paper trades have closed. If a script says ASLEEP, stop there and do not start the `coach` agent.
+
+**Every night**
+1. Run `python3 coach/autopsy.py <yesterday>`. It writes the facts to `journal/<date>.md`. If it says no trade closed, stop.
+2. Say `NIGHT <date>` to the `coach` agent. It answers with one line. Replace "Waiting for the Coach Agent." in the journal with that line, unchanged.
+3. If the fill check says TOO FAR APART, tell the user. Paper trading and the backtest no longer agree.
+
+**Every Sunday**
+1. Run `python3 coach/next_focus.py <date>`. It names the week's focus, or says nothing is waiting. Never re-roll it or pick another.
+2. Say `SUNDAY <date>`, then exactly what the script printed, to the `coach` agent. Save its JSON, unchanged, to `reports/ideas/<date>-coach.json`. Say nothing about which lesson you like.
+3. Run `python3 coach/check_challenger.py <date>`. If it says REJECTED, send the problems back once. If it fails again, there is no challenger this week.
+4. Take the challenger through "Testing an idea" and "Judging a rule that passed", like any other rule. In an `ideas` week the script names the challenger, which has already been tested and judged, so go to step 5. With no challenger, go to step 6.
+5. Run `python3 coach/promote.py <id>` once, whether the rule passed or failed. It charges both rules any extra cost that paper trading has measured, decides, updates the champion in `playbook.md` and logs the result in `reports/challengers.csv`. Never edit either by hand.
+6. Run `python3 coach/weekly.py <date>` and send the user `reports/weekly.md`.
+
+**Limits**
+- FROZEN means stop and tell the user at once. Run `python3 coach/promote.py --unfreeze` only when the user says so in this conversation.
+- A lesson that has won 3 times may become a skill in `.claude/skills/`. Write it, show it to the user, and save it only if they approve.
+- After any change in `coach/`, run `python3 coach/test_coach.py`.
 
 ## Markets
 US stocks and ETFs, and coins priced in USD, that Alpaca offers. Long only. No futures or perps, because Alpaca does not offer them.

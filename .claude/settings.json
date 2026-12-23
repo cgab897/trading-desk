@@ -12,7 +12,9 @@
     ],
     "ask": [
       "Edit(./.claude/**)",
-      "Edit(./backtests/**)"
+      "Edit(./backtests/**)",
+      "Edit(./coach/**)",
+      "Bash(python3 coach/promote.py --unfreeze*)"
     ]
   },
   "sandbox": {
@@ -24,6 +26,7 @@
       "allowWrite": ["./data/exam"],
       "denyWrite": [
         "./backtests",
+        "./coach",
         "./research",
         "./data/download.py",
         "./data/check.py",
