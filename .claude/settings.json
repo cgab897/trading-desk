@@ -14,7 +14,12 @@
       "Edit(./.claude/**)",
       "Edit(./backtests/**)",
       "Edit(./coach/**)",
-      "Bash(python3 coach/promote.py --unfreeze*)"
+      "Bash(python3 coach/promote.py --unfreeze*)",
+      "Edit(./engine/**)",
+      "Edit(./journal/state.json)",
+      "Edit(./journal/trades.csv)",
+      "Edit(./journal/gate.csv)",
+      "Bash(python3 engine/trade.py --restart*)"
     ]
   },
   "sandbox": {
@@ -27,6 +32,7 @@
       "denyWrite": [
         "./backtests",
         "./coach",
+        "./engine",
         "./research",
         "./data/download.py",
         "./data/check.py",

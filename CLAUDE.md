@@ -7,7 +7,7 @@ Read `playbook.md` and `lessons.md` before anything else, every session.
 Find, test and reject trading rules. Most ideas should fail.
 
 ## Hard rules
-1. Never place, change or cancel an order, on paper or live. Alpaca is for reading data only.
+1. Never place, change or cancel an order, on paper or live. Alpaca is for reading data only. The paper desk uses pretend money and never contacts an order server.
 2. Never predict a price. Write a rule, and let code test it.
 3. Never invent a number. Every number names the file, script or link it came from. If there is no source, say "I don't know".
 4. A signal uses only past data. It is decided on one bar and trades on the next bar.
@@ -31,6 +31,7 @@ Never test with lower costs than these.
 - **Luck bar:** the t-stat that the luckiest of N worthless ideas would beat only 5% of the time, and never below 3.0. N is every different rule ever run, including fixes and failures. At 1,000 ideas it is 3.88.
 - **Exam data:** the rule must still be profitable after costs, on 10+ trades. With fewer, the verdict is WAIT.
 - A rule must pass both. Then it goes to the Skeptic Agent.
+- **The stop:** since 2026-12-24 every backtest trade carries the risk gate's stop, 2 normal daily moves below the buy. Row 1 of `reports/trials.csv` was tested without it.
 
 ## Code
 Tests, order sending and the risk gate are plain Python with no AI calls. No Rust engine.
@@ -63,7 +64,7 @@ Ideas are untested. Never describe one as good, promising or likely to work.
 3. Run `python3 backtests/run.py <id>`. It logs the try, writes `reports/backtests/<id>.md`, and adds rejected rules to `lessons.md`.
 4. PASS goes to the Skeptic Agent. WAIT means run it again when the exam has more days. REJECT is final: do not adjust the rule and try again. INVALID may be fixed once, and the fix counts as another try.
 
-Never change `backtests/` to help a rule. After any change there, run `python3 backtests/test_run.py` and `python3 backtests/test_verify.py`.
+Never change `backtests/` to help a rule. After any change there, run `python3 backtests/test_run.py`, `python3 backtests/test_verify.py` and `python3 engine/test_trade.py`.
 
 ## Judging a rule that passed
 1. Run `python3 backtests/verify.py <id>`. It re-runs the rule with separate code and writes `reports/skeptic/<id>-checks.md`.
@@ -72,6 +73,16 @@ Never change `backtests/` to help a rule. After any change there, run `python3 b
 4. `[ACCEPTED]` and `HARD CHECKS: PASS`: add the rule to `playbook.md` under Accepted rules, with its ID, rule version and date. It may be paper traded, nothing more.
 5. `[REJECTED]`, or any failed hard check: add a line to `lessons.md`. The verdict is final. Never argue with it, ask again or overrule it, even if the user likes the rule.
 6. An accepted rule waits its turn to become champion. See the Coach section. Only one may be tried each week.
+
+## Paper desk
+`python3 engine/trade.py` trades the champion with $100,000 of pretend money. It fills against Alpaca's live order book for coins, and against quotes 15 minutes late for stocks. Run it once an hour, after `python3 data/download.py` on the first run of the day. With no champion it does nothing.
+
+- Every buy goes through `risk/pre_trade.py`. The limits are in `risk/LIMITS.md`. Only the user approves changes there. Never suggest loosening one to let a trade through.
+- If it prints ALERT, tell the user at once, in plain words.
+- After a 15% fall it sells everything and stays out. Run `python3 engine/trade.py --restart` only when the user says so in this conversation.
+- A file named `KILL_SWITCH` in the main folder stops new trades. Only the user adds or removes it.
+- Never edit `journal/state.json`, `journal/trades.csv` or `journal/gate.csv`. Commit all three after each run, or the next session starts without them.
+- Real orders are a separate step that does not exist yet. Never build it unless the user asks for it in this conversation.
 
 ## Coach
 The Coach stays asleep until 20 paper trades have closed. If a script says ASLEEP, stop there and do not start the `coach` agent.

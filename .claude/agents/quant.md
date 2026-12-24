@@ -34,7 +34,7 @@ def leave(df, t):
 - `df` is one market's daily history, oldest first: `date` (text), `open`, `high`, `low`, `close`, `volume`. Rows are numbered from 0.
 - Both functions return one True or False per row, for every row.
 - The buy happens at the open of row `t + 1`. `leave` is read from row `t + 1` onward, so what you return for earlier rows does not matter.
-- `backtests/run.py` handles costs, one position per market at a time, and `MAX_DAYS`. Do not code those yourself.
+- `backtests/run.py` handles costs, one position per market at a time, `MAX_DAYS`, and a safety stop 2 normal daily moves below the buy. Do not code those yourself. The first 14 days of a market never trade, because the stop needs them.
 
 ## Never see the future
 The answer for a row may use only that row and earlier ones. Never use a negative shift, a centred window, back-filling, or a mean, high or rank of the whole column. The referee replays the rule with later days cut off and marks it INVALID if anything changes. INVALID still counts as a try and raises the bar for every other idea.

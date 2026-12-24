@@ -4,6 +4,8 @@ Run: python3 backtests/run.py 2026-12-23-1      (tests rules/2026-12-23-1.py)
 
 How it judges:
 - A rule decides on one day's close and trades at the next day's open. Costs are charged both ways.
+- Every trade carries the risk gate's stop. If a day's low touches it, the trade is sold there, or at the
+  open if the price jumped past it. A day without enough history for a stop has no trade.
 - It replays the rule on cut-off history. If any past decision changes, the rule saw the future: INVALID.
 - Practice (before 2026-11-01) comes first. The exam is opened only if practice passes.
 - The score (t-stat) is built from daily profit, so ten coins jumping on one day count as one day.
@@ -19,8 +21,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "data"))
+sys.path[:0] = [str(ROOT / "data"), str(ROOT / "risk")]
 from download import COINS, EXAM_START, STOCKS
+from pre_trade import stop_distance
 
 MEME = {"DOGE/USD", "SHIB/USD", "PEPE/USD", "BONK/USD", "WIF/USD", "TRUMP/USD"}
 MIN_TRADES, MIN_EXAM_TRADES, MIN_BAR = 100, 10, 3.0
@@ -74,6 +77,7 @@ def trades_for(symbol, df, rule, start):
     """Every finished trade as (entry day, exit day, daily profit on $1), entering on or after `start`."""
     enter = flags(rule.enter(df.copy()), len(df))
     opens, closes, side, free = df["open"].to_numpy(), df["close"].to_numpy(), cost(symbol), start - 1
+    lows, below = df["low"].to_numpy(), stop_distance(df).to_numpy()
     done, unfinished = [], 0
     for t in np.flatnonzero(enter):
         buy = t + 1
@@ -82,14 +86,21 @@ def trades_for(symbol, df, rule, start):
         if buy >= len(df):
             unfinished += 1
             break
+        stop = opens[buy] - below[t]
+        if not 0 < stop < opens[buy]:       # also true when there is no stop yet
+            continue
         leave = flags(rule.leave(df.copy(), int(t)), len(df))
         early = np.flatnonzero(leave[buy:buy + rule.MAX_DAYS])
         sell = buy + (early[0] + 1 if len(early) else rule.MAX_DAYS)
-        if sell >= len(df):
+        hit = np.flatnonzero(lows[buy:sell] <= stop)
+        if len(hit):
+            sell = buy + int(hit[0])
+        elif sell >= len(df):
             unfinished += 1
             break
+        price = min(stop, opens[sell]) if len(hit) else opens[sell]
         units = 1 / (opens[buy] * (1 + side))
-        value = np.concatenate([[1], units * closes[buy:sell], [units * opens[sell] * (1 - side)]])
+        value = np.concatenate([[1], units * closes[buy:sell], [units * price * (1 - side)]])
         done.append((buy, sell, np.diff(value), int(t)))
         free = sell
     return enter, done, unfinished

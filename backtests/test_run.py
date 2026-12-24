@@ -55,12 +55,33 @@ class Referee(unittest.TestCase):
 
     def test_trade_worked_out_by_hand(self):
         # Signal at the close of day 1. Buy at day 2's open (100), sell at day 4's open (110).
-        df = prices([90, 95, 104, 108, 111, 50], opens=[90, 90, 100, 105, 110, 111])
+        # 20 quiet days first, so there is a stop. It is far below: 2 times the average move of 14 days.
+        df = prices([90] * 20 + [90, 95, 104, 108, 111, 50], opens=[90] * 20 + [90, 90, 100, 105, 110, 111])
+        df[["high", "low"]] = np.column_stack([df["high"] + 5, df["low"] - 5])
         rule = type("R", (), {"MAX_DAYS": 2, "enter": staticmethod(lambda d: d["close"] == 95),
                               "leave": staticmethod(lambda d, t: d["close"] < 0)})
         _, done, _ = run.trades_for("BTC/USD", df, rule, 0)
-        self.assertEqual([(d[0], d[1]) for d in done], [(2, 4)])
+        self.assertEqual([(d[0], d[1]) for d in done], [(22, 24)])
         self.assertAlmostEqual(done[0][2].sum(), 110 * 0.9965 / (100 * 1.0035) - 1, places=12)
+
+    def test_stop_worked_out_by_hand(self):
+        # Every quiet day moves 4, so the stop is 8 below the buy at 100.
+        rule = type("R", (), {"MAX_DAYS": 3, "enter": staticmethod(lambda d: pd.Series(d.index == 19)),
+                              "leave": staticmethod(lambda d, t: d["close"] < 0)})
+
+        def sold(lows, opens=(100, 100, 100, 100, 100)):
+            df = pd.DataFrame({"date": pd.date_range("2022-01-01", periods=25).strftime("%Y-%m-%d"), "open": [100.0] * 20 + list(opens),
+                               "high": 102.0, "low": [98.0] * 20 + list(lows), "close": 100.0, "volume": 1})
+            buy, sell, profit, _ = run.trades_for("BTC/USD", df, rule, 0)[1][0]
+            return sell - buy, (profit.sum() + 1) * 1.0035 / 0.9965 * 100
+        for lows, opens, days, price in (((98, 98, 98, 98, 98), (100,) * 5, 3, 100),          # never touched
+                                         ((98, 92, 98, 98, 98), (100,) * 5, 1, 92),           # touched on day 2
+                                         ((91, 98, 98, 98, 98), (100,) * 5, 0, 92),           # touched on the day it was bought
+                                         ((98, 80, 98, 98, 98), (100, 85, 100, 100, 100), 1, 85),   # the price jumped past it
+                                         ((98, 98, 98, 50, 98), (100,) * 5, 3, 100)):         # sold at that day's open, before the fall
+            got = sold(lows, opens)
+            self.assertEqual(got[0], days)
+            self.assertAlmostEqual(got[1], price, places=9)
 
     def test_costs_and_luck_bar(self):
         self.assertEqual([run.cost(s) for s in ("SPY", "BTC/USD", "DOGE/USD")], [0.001, 0.0035, 0.0125])

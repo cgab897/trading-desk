@@ -33,21 +33,31 @@ def simulate(df, rule, cost, first=0, late=0):
     """Walk forward one day at a time. Returns a list of finished trades."""
     o, c, v, day = (df[k].tolist() for k in ("open", "close", "volume", "date"))
     buy_flags = [bool(x) and x == x for x in pd.Series(rule.enter(df.copy())).tolist()]
+    low, high = df["low"].tolist(), df["high"].tolist()
     trades, t = [], max(first - 1, 0)
     while t < len(df) - 1:
         if not buy_flags[t]:
             t += 1
             continue
         buy = t + 1 + late
+        if buy >= len(df):
+            break
+        moves = [max(high[i], c[i - 1]) - min(low[i], c[i - 1]) for i in range(max(t - 13, 1), t + 1)]
+        stop = o[buy] - 2 * sum(moves) / 14          # two normal daily moves, from the 14 days up to the signal
+        if len(moves) < 14 or stop <= 0 or stop >= o[buy]:
+            t += 1
+            continue
         sell_flags = pd.Series(rule.leave(df.copy(), t)).tolist()
         sell = next((d + 1 for d in range(buy, min(buy + rule.days, len(df))) if sell_flags[d] is True or sell_flags[d] == 1),
                     buy + rule.days)
-        if sell >= len(df):
+        out = next((d for d in range(buy, min(sell, len(df))) if low[d] <= stop), None)
+        if out is None and sell >= len(df):
             break
+        sell, got = (sell, o[sell]) if out is None else (out, min(stop, o[out]))
         coins = (1 - cost / (1 + cost)) / o[buy]          # what $1 buys after the cost
         worth, daily = 1.0, {}
         for d in range(buy, sell + 1):
-            now = coins * o[sell] * (1 - cost) if d == sell else coins * c[d]
+            now = coins * got * (1 - cost) if d == sell else coins * c[d]
             daily[day[d]], worth = now - worth, now
         trades.append(SimpleNamespace(day=day[buy], net=worth - 1, daily=daily, held=day[buy:sell], thin=v[buy] == 0 or v[sell] == 0))
         t = sell
