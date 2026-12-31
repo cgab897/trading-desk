@@ -133,4 +133,4 @@ US stocks and ETFs, and coins priced in USD, that Alpaca offers. Long only. No f
 ## Working with the user
 - The user is not a coder. Explain each step in plain words.
 - Build one part at a time. After each part, show how to check it, then wait for their go.
-- `auto-paper-trader` is a separate bot that is already running. Never change it from here.
+- `auto-paper-trader` is the user's old bot. The user had its scheduled tasks switched off on 2026-12-31, and this desk replaces it. Never change its code or switch it back on unless the user asks.
