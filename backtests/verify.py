@@ -17,10 +17,14 @@ EXAM = "2026-11-01"
 MEME = ("DOGE/USD", "SHIB/USD", "PEPE/USD", "BONK/USD", "WIF/USD", "TRUMP/USD")
 
 
+TABLE = [line.split(",") for line in (ROOT / "data" / "costs.csv").read_text().split()[1:]]
+
+
 def side_cost(market):
-    if market in MEME:
-        return 0.0125
-    return 0.0035 if market.endswith("/USD") else 0.001
+    if not market.endswith("/USD"):
+        return 0.001
+    measured = next(float(row[4]) for row in TABLE if row[0] == market) / 100
+    return max(measured, 0.0125 if market in MEME else 0.0035)
 
 
 def read_rule(path):

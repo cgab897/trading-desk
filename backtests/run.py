@@ -31,9 +31,15 @@ COLUMNS = ["row", "run_utc", "idea", "rule_hash", "data_through", "trades", "avg
            "tries", "exam_trades", "exam_avg_net_pct", "verdict", "why"]
 
 
+with (ROOT / "data" / "costs.csv").open() as f:            # no table, no backtest: never fall back to a cheaper guess
+    MEASURED = {r["market"]: float(r["side_pct"]) / 100 for r in csv.DictReader(f)}
+
+
 def cost(symbol):
-    """Cost of one side, as a fraction. Sources are in CLAUDE.md."""
-    return 0.0125 if symbol in MEME else 0.0035 if "/" in symbol else 0.0010
+    """Cost of one side, as a fraction: the flat cost in CLAUDE.md, or the measured one if it is higher."""
+    if "/" not in symbol:
+        return 0.0010
+    return max(0.0125 if symbol in MEME else 0.0035, MEASURED[symbol])
 
 
 def luck_bar(tries):

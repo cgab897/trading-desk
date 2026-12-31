@@ -77,7 +77,8 @@ class Desk(Referee):
                     continue
                 r, n = mine.pop((m, df["date"][buy])), n + 1
                 self.assertEqual(r["sell_day"], df["date"][sell], (m, buy))
-                gross = (profit.sum() + 1) * 1.0035 / 0.9965 * (0.999 if r["exit_reason"] == "stop" else 1)
+                c = run.cost(m)
+                gross = (profit.sum() + 1) * (1 + c) / (1 - c) * (1 - (c - 0.0025) if r["exit_reason"] == "stop" else 1)
                 self.assertAlmostEqual(float(r["sell_price"]) / float(r["buy_price"]), gross, places=6)
         self.assertGreater(n, 100)
         self.assertGreater(sum(r["exit_reason"] == "stop" for r in sold), 5)

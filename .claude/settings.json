@@ -14,6 +14,8 @@
       "Edit(./.claude/**)",
       "Edit(./backtests/**)",
       "Edit(./coach/**)",
+      "Edit(./data/*.py)",
+      "Edit(./data/*.csv)",
       "Bash(python3 coach/promote.py --unfreeze*)",
       "Edit(./engine/**)",
       "Edit(./journal/state.json)",
@@ -36,6 +38,8 @@
         "./research",
         "./data/download.py",
         "./data/check.py",
+        "./data/spreads.py",
+        "./data/costs.csv",
         "./data/calendar.csv"
       ]
     },

@@ -10,6 +10,7 @@ Each run, in this order:
 4. Ask the risk gate about each new buy, then buy at the prices really on offer.
 Closed trades go to journal/trades.csv, every yes and no to journal/gate.csv, the account to journal/state.json.
 
+python3 engine/trade.py --no-buys    looks after open trades only
 python3 engine/trade.py --alive      says whether the desk has been heard from in the last 2 hours
 python3 engine/trade.py --restart    only when the user says so, after a 15% stop
 """
@@ -259,7 +260,7 @@ def main(argv):
         print("No champion yet, so there is nothing to trade.")
         return 0
     desk = Desk(state, now, live, king)
-    notes = desk.step((run.ROOT / "KILL_SWITCH").exists())
+    notes = desk.step((run.ROOT / "KILL_SWITCH").exists() or "--no-buys" in argv)
     for row in desk.rows:
         add_row(*row)
     save(state)

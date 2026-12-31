@@ -20,10 +20,10 @@ Find, test and reject trading rules. Most ideas should fail.
 | Market | Per side | Source |
 |---|---|---|
 | Stocks and ETFs | 0.10% | Desk guide, page 4 |
-| Major coins | 0.35% | auto-paper-trader `crypto_trader.py`: 0.25% fee + 0.10% slippage |
-| Meme coins (DOGE, SHIB, PEPE, BONK, WIF, TRUMP) | 1.25% | auto-paper-trader `crypto_trader.py`: 0.25% fee + 1.00% slippage |
+| Major coins, at least | 0.35% | auto-paper-trader `crypto_trader.py`: 0.25% fee + 0.10% slippage |
+| Meme coins (DOGE, SHIB, PEPE, BONK, WIF, TRUMP), at least | 1.25% | auto-paper-trader `crypto_trader.py`: 0.25% fee + 1.00% slippage |
 
-Never test with lower costs than these.
+`data/costs.csv` holds what each coin really cost on 8 days in late 2026, measured by `data/spreads.py`. Where that is higher, it is charged instead. Never test with lower costs than these. A new table needs the user's approval.
 
 ## Passing bar
 - **Practice data:** after costs, the t-stat must beat the luck bar on 100+ trades.
@@ -75,7 +75,7 @@ Never change `backtests/` to help a rule. After any change there, run `python3 b
 6. An accepted rule waits its turn to become champion. See the Coach section. Only one may be tried each week.
 
 ## Paper desk
-`python3 engine/trade.py` trades the champion with $100,000 of pretend money. It fills against Alpaca's live order book for coins, and against quotes 15 minutes late for stocks. Run it once an hour, after `python3 data/download.py` on the first run of the day. With no champion it does nothing.
+`python3 engine/trade.py` trades the champion with $100,000 of pretend money. It fills against Alpaca's live order book for coins, and against quotes 15 minutes late for stocks. `bash engine/hourly.sh` runs it and rebuilds the prices when a day has ended. With no champion it does nothing.
 
 - Every buy goes through `risk/pre_trade.py`. The limits are in `risk/LIMITS.md`. Only the user approves changes there. Never suggest loosening one to let a trade through.
 - If it prints ALERT, tell the user at once, in plain words.
@@ -93,10 +93,10 @@ The Coach stays asleep until 20 paper trades have closed. If a script says ASLEE
 3. If the fill check says TOO FAR APART, tell the user. Paper trading and the backtest no longer agree.
 
 **Every Sunday**
-1. Run `python3 coach/next_focus.py <date>`. It names the week's focus, or says nothing is waiting. Never re-roll it or pick another.
+1. Run `python3 coach/next_focus.py <date>`. It names the week's focus, or says nothing is waiting. Never re-roll it or pick another. If it says `ideas`, go to step 5 with the challenger it names, even while the Coach is asleep. If it says `none`, go to step 6.
 2. Say `SUNDAY <date>`, then exactly what the script printed, to the `coach` agent. Save its JSON, unchanged, to `reports/ideas/<date>-coach.json`. Say nothing about which lesson you like.
 3. Run `python3 coach/check_challenger.py <date>`. If it says REJECTED, send the problems back once. If it fails again, there is no challenger this week.
-4. Take the challenger through "Testing an idea" and "Judging a rule that passed", like any other rule. In an `ideas` week the script names the challenger, which has already been tested and judged, so go to step 5. With no challenger, go to step 6.
+4. Take the challenger through "Testing an idea" and "Judging a rule that passed", like any other rule. With no challenger, go to step 6.
 5. Run `python3 coach/promote.py <id>` once, whether the rule passed or failed. It charges both rules any extra cost that paper trading has measured, decides, updates the champion in `playbook.md` and logs the result in `reports/challengers.csv`. Never edit either by hand.
 6. Run `python3 coach/weekly.py <date>` and send the user `reports/weekly.md`.
 
@@ -104,6 +104,26 @@ The Coach stays asleep until 20 paper trades have closed. If a script says ASLEE
 - FROZEN means stop and tell the user at once. Run `python3 coach/promote.py --unfreeze` only when the user says so in this conversation.
 - A lesson that has won 3 times may become a skill in `.claude/skills/`. Write it, show it to the user, and save it only if they approve.
 - After any change in `coach/`, run `python3 coach/test_coach.py`.
+
+## Schedule
+Two scheduled tasks run in the desk's own session. Nobody is watching, so never wait for an answer. If a step is blocked or fails twice, skip it, carry on, and say so in the report.
+
+**Nightly job**
+1. Run `git pull`. If `which bwrap` prints nothing, stop and report that.
+2. Rebuild and check the prices. If the check fails, stop and report that.
+3. Do "Nightly research" with today's UTC date.
+4. Do "Testing an idea" for each new idea, one after another, then "Judging a rule that passed" for each PASS.
+5. Do the Coach's nightly steps for yesterday's UTC date.
+6. On a Sunday, run every rule whose latest verdict is WAIT again, then do the Coach's Sunday steps.
+7. Commit and push what changed in `reports/`, `rules/`, `journal/`, `lessons.md` and `playbook.md`.
+8. Report in at most 8 short lines: ideas tested and their verdicts, any new champion, any ALERT, anything skipped.
+
+**Hourly job**
+1. Run `git pull`, then `bash engine/hourly.sh` once.
+2. Commit and push `journal/state.json`, `journal/trades.csv` and `journal/gate.csv`.
+3. Reply in one or two lines: what was bought or sold, and any ALERT.
+
+The hourly task stays switched off until there is a champion. When the first one is crowned, switch it on and tell the user.
 
 ## Markets
 US stocks and ETFs, and coins priced in USD, that Alpaca offers. Long only. No futures or perps, because Alpaca does not offer them.

@@ -85,6 +85,8 @@ class Referee(unittest.TestCase):
 
     def test_costs_and_luck_bar(self):
         self.assertEqual([run.cost(s) for s in ("SPY", "BTC/USD", "DOGE/USD")], [0.001, 0.0035, 0.0125])
+        self.assertTrue(all(run.cost(c) >= (0.0125 if c in run.MEME else 0.0035) for c in run.COINS))      # measured costs only ever add
+        self.assertGreater(run.cost("AVAX/USD"), 0.006)
         self.assertEqual([round(run.luck_bar(n), 2) for n in (1, 1000)], [3.0, 3.88])
 
     def test_planted_edge_passes_practice_and_noise_fails(self):
