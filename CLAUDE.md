@@ -123,7 +123,9 @@ Two scheduled tasks run in the desk's own session. Nobody is watching, so never 
 2. Commit and push `journal/state.json`, `journal/trades.csv` and `journal/gate.csv`.
 3. Reply in one or two lines: what was bought or sold, and any ALERT.
 
-The hourly task stays switched off until there is a champion. When the first one is crowned, switch it on and tell the user.
+The hourly task stays switched off until there is a champion. The desk's session cannot switch it on. When the first champion is crowned, tell the user to switch on "Trading desk hourly" in their scheduled tasks.
+
+For an ALERT, a FROZEN desk or a new champion, also send a push notification if that tool is available.
 
 ## Markets
 US stocks and ETFs, and coins priced in USD, that Alpaca offers. Long only. No futures or perps, because Alpaca does not offer them.
